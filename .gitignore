@@ -1,0 +1,106 @@
+# ============================================================
+# QueryMind AI - Git Ignore Configuration
+# ============================================================
+
+# ---- Secrets & Environment ----
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!*.env.example
+
+# ---- Keys & Certificates ----
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+*.whl
+
+# ---- Virtual Environments ----
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ---- Testing & Coverage ----
+.pytest_cache/
+.coverage
+.coverage.*
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+htmlcov/
+.mypy_cache/
+.tox/
+
+# ---- Database & SQLite Runtime Files ----
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
+
+# ---- IDE & Editor Files ----
+.vscode/
+!.vscode/settings.json.example
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ---- Operating System Files ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---- Logs & Crash Dumps ----
+*.log
+logs/
+*.dump
+*.stackdump
+
+# ---- Uploads & User Generated Data ----
+uploads/
+backend/uploads/

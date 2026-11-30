@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  querymind:
+    build: .
+    container_name: querymind-ai
+    ports:
+      - "8000:8000"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DATABASE_URL=sqlite:///./querymind.db
+      - APP_ENV=production
+      - DEBUG=false
+      - MAX_ROWS=500
+      - QUERY_TIMEOUT_SECONDS=30
+      - MAX_UPLOAD_SIZE_MB=10
+    volumes:
+      - querymind_data:/app/backend/uploads
+      - querymind_db:/app/backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  querymind_data:
+  querymind_db:

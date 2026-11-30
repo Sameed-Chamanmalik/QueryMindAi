@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueryMind AI – Natural Language Business Analytics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <span class="brand-name">QueryMind</span>
+        <span class="brand-sub">AI Analytics</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="overview">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Overview</span>
+      </a>
+      <a href="#" class="nav-item" data-page="query">
+        <span class="nav-icon">🤖</span>
+        <span class="nav-label">AI Query</span>
+      </a>
+      <a href="#" class="nav-item" data-page="explorer">
+        <span class="nav-icon">🗄️</span>
+        <span class="nav-label">Data Explorer</span>
+      </a>
+      <a href="#" class="nav-item" data-page="history">
+        <span class="nav-icon">🕒</span>
+        <span class="nav-label">Query History</span>
+      </a>
+      <a href="#" class="nav-item" data-page="import">
+        <span class="nav-icon">📂</span>
+        <span class="nav-label">CSV Import</span>
+      </a>
+      <a href="#" class="nav-item" data-page="dashboards">
+        <span class="nav-icon">📌</span>
+        <span class="nav-label">My Dashboards</span>
+      </a>
+      <a href="#" class="nav-item" data-page="alerts">
+        <span class="nav-icon">🔔</span>
+        <span class="nav-label">Alerts & Schedules</span>
+      </a>
+      <a href="#" class="nav-item" data-page="connections">
+        <span class="nav-icon">🔌</span>
+        <span class="nav-label">Databases</span>
+      </a>
+      <a href="#" class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </a>
+      <!-- Admin-only Team nav -->
+      <a href="#" class="nav-item admin-only" data-page="team" id="teamNavItem" style="display:none;">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Team</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-badge" id="statusBadge">
+        <span class="status-dot"></span>
+        <span class="status-text">Connecting...</span>
+      </div>
+      <!-- Auth user info -->
+      <div class="auth-user-info" id="authUserInfo" style="display:none;">
+        <div class="auth-avatar" id="authAvatar">U</div>
+        <div class="auth-user-details">
+          <span class="auth-user-name" id="authUserName">User</span>
+          <span class="auth-user-role" id="authUserRole">viewer</span>
+        </div>
+        <button class="btn-logout" id="logoutBtn" title="Sign Out">⏻</button>
+      </div>
+      <!-- Team nav (admin only) -->
+      <a href="#" class="nav-item admin-only" data-page="team" id="teamNavItem" style="display:none;">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Team</span>
+      </a>
+      <a href="/docs" target="_blank" class="docs-link">API Docs ↗</a>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <div class="page-title" id="pageTitle">Dashboard Overview</div>
+      </div>
+      <div class="topbar-right">
+        <div class="demo-badge">🧪 Synthetic Demo Data</div>
+        <div class="time-display" id="timeDisplay"></div>
+        <!-- Notification Bell -->
+        <button class="notif-bell-btn" id="notifBellBtn" onclick="navigateTo('alerts')" title="Scheduled Reports & Anomaly Alerts" style="display:none;">
+          <span>🔔</span>
+          <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+        </button>
+        <!-- Auth pill shown when logged in -->
+        <div class="topbar-auth" id="topbarAuth" style="display:none;">
+          <span class="topbar-role-badge" id="topbarRoleBadge">admin</span>
+          <span class="topbar-username" id="topbarUsername">User</span>
+          <button class="btn-sm" id="topbarLoginBtn" onclick="authModal.show('login')" style="display:none;">Sign In</button>
+        </div>
+        <button class="btn-sm" id="topbarLoginBtnGuest" onclick="authModal.show('login')">🔐 Sign In</button>
+      </div>
+    </header>
+
+    <!-- ══════════ PAGE: OVERVIEW ══════════ -->
+    <section id="page-overview" class="page active">
+      <div class="page-header">
+        <h1>Business Overview</h1>
+        <p>Real-time analytics from your e-commerce database</p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card skeleton">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-info">
+            <div class="kpi-label">Total Revenue</div>
+            <div class="kpi-value" id="kpiRevenue">—</div>
+          </div>
+        </div>
+        <div class="kpi-card skeleton">
+          <div class="kpi-icon">📦</div>
+          <div class="kpi-info">
+            <div class="kpi-label">Total Orders</div>
+            <div class="kpi-value" id="kpiOrders">—</div>
+          </div>
+        </div>
+        <div class="kpi-card skeleton">
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-info">
+            <div class="kpi-label">Total Customers</div>
+            <div class="kpi-value" id="kpiCustomers">—</div>
+          </div>
+        </div>
+        <div class="kpi-card skeleton">
+          <div class="kpi-icon">🛒</div>
+          <div class="kpi-info">
+            <div class="kpi-label">Avg. Order Value</div>
+            <div class="kpi-value" id="kpiAov">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-grid">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <h3>Revenue Trend (Last 12 Months)</h3>
+          </div>
+          <div class="chart-body">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Sales by Region</h3>
+          </div>
+          <div class="chart-body">
+            <canvas id="regionChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Top Products by Revenue</h3>
+          </div>
+          <div class="chart-body">
+            <canvas id="productsChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Orders by Status</h3>
+          </div>
+          <div class="chart-body">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Queries -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <h3>Recent AI Queries</h3>
+          <a href="#" class="btn-link" data-page="history">View All →</a>
+        </div>
+        <div id="recentQueriesList" class="recent-list">
+          <div class="empty-state">No queries yet. Try the AI Query Assistant!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAGE: AI QUERY ══════════ -->
+    <section id="page-query" class="page">
+      <div class="page-header">
+        <h1>AI Query Assistant</h1>
+        <p>Ask questions in plain English — powered by Google Gemini</p>
+      </div>
+
+      <!-- Multi-Turn Conversation Thread -->
+      <div class="chat-thread-card" id="chatThreadCard" style="display:none;">
+        <div class="chat-thread-header">
+          <div class="chat-thread-title">
+            <span>💬 Active Multi-Turn Conversation</span>
+            <span class="chat-thread-badge" id="chatTurnsCount">0 turns</span>
+          </div>
+          <button class="btn btn-sm btn-ghost" onclick="chatSession.newSession()" title="Start fresh conversation">🔄 New Thread</button>
+        </div>
+        <div id="chatHistoryList" class="chat-history-list"></div>
+      </div>
+
+      <!-- Query Input -->
+      <div class="card query-card">
+        <div class="query-input-wrapper">
+          <div class="query-icon">🤖</div>
+          <textarea
+            id="queryInput"
+            class="query-input"
+            placeholder="Ask anything about your business data… or follow up on your last question!&#10;e.g. 'Which product generated the highest revenue?'"
+            rows="3"
+          ></textarea>
+          <button type="button" class="voice-btn" id="voiceMicBtn" onclick="voiceInput.toggle()" title="Voice-to-SQL: Click and speak your question">🎙️</button>
+        </div>
+        <div class="query-actions">
+          <div class="example-pills">
+            <span class="pill-label">Try:</span>
+            <button class="example-pill" data-q="Which product generated the highest revenue?">Top revenue product</button>
+            <button class="example-pill" data-q="What were the total sales last month?">Last month sales</button>
+            <button class="example-pill" data-q="Show the top 5 customers by revenue">Top 5 customers</button>
+            <button class="example-pill" data-q="Which month had the lowest sales?">Lowest sales month</button>
+            <button class="example-pill" data-q="What is the average order value by region?">Avg order by region</button>
+            <button class="example-pill" data-q="Compare sales across different product categories">Sales by category</button>
+            <button class="example-pill" data-q="Which products are performing poorly (less than $1000 revenue)?">Underperforming products</button>
+          </div>
+          <button id="askBtn" class="btn btn-primary btn-lg">
+            <span class="btn-icon">✨</span> Ask AI
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="queryLoading" class="loading-state hidden">
+        <div class="loading-spinner"></div>
+        <div class="loading-steps">
+          <div class="loading-step active" id="lstep1">📋 Analyzing schema...</div>
+          <div class="loading-step" id="lstep2">🤖 Generating SQL with Gemini...</div>
+          <div class="loading-step" id="lstep3">🔒 Validating query safety...</div>
+          <div class="loading-step" id="lstep4">⚡ Executing query...</div>
+          <div class="loading-step" id="lstep5">💡 Generating explanation...</div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div id="queryError" class="error-state hidden">
+        <div class="error-icon">⚠️</div>
+        <div class="error-content">
+          <div class="error-title" id="errorTitle">Something went wrong</div>
+          <div class="error-message" id="errorMessage"></div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="queryResults" class="hidden">
+        <!-- Action & Export Toolbar -->
+        <div class="card result-card action-toolbar-card">
+          <div class="action-toolbar">
+            <div class="action-toolbar-title">
+              <span class="action-pill">✨ Insights Ready</span>
+            </div>
+            <div class="action-toolbar-buttons">
+              <button class="btn btn-sm btn-pin" id="pinDashboardBtn" onclick="dashboardsPage.pinCurrent()" title="Pin this metric to your dashboard">
+                📌 Pin to Dashboard
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="alertsPage.prefillFromCurrent()" title="Schedule this query as a recurring report or anomaly alert">
+                🔔 Schedule Alert
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="exportTools.exportCSV()" title="Export raw table to CSV">
+                📥 CSV
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="exportTools.exportExcel()" title="Export formatted workbook with insights to Excel">
+                📊 Excel
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="exportTools.exportPDF()" title="Export branded PDF summary report">
+                📄 PDF
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="exportTools.shareLink()" title="Copy public read-only shareable link">
+                🔗 Share Link
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SQL Panel -->
+        <div class="card result-card">
+          <div class="card-header">
+            <h3>🔍 Generated SQL</h3>
+            <button class="btn btn-ghost" id="copySqlBtn">Copy</button>
+          </div>
+          <pre class="sql-code" id="sqlCode"></pre>
+          <div class="sql-explanation" id="sqlExplanation"></div>
+        </div>
+
+        <!-- AI Explanation -->
+        <div class="card result-card">
+          <div class="card-header">
+            <h3>💡 Business Insights</h3>
+            <div class="result-meta" id="resultMeta"></div>
+          </div>
+          <div class="ai-explanation" id="aiExplanation"></div>
+          <div class="followup-wrap" id="followUpPillsWrap" style="display:none;">
+            <span class="followup-label">💡 Follow-up ideas:</span>
+            <div class="followup-pills" id="followUpPills"></div>
+          </div>
+        </div>
+
+        <!-- Results Table + Chart -->
+        <div class="card result-card">
+          <div class="card-header">
+            <h3>📊 Query Results</h3>
+            <div class="view-toggle">
+              <button class="toggle-btn active" id="tableViewBtn" data-view="table">Table</button>
+              <button class="toggle-btn" id="chartViewBtn" data-view="chart">Chart</button>
+            </div>
+          </div>
+
+          <div id="tableView">
+            <div class="table-container">
+              <table class="data-table" id="resultsTable">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="chartView" class="hidden">
+            <div class="chart-type-selector">
+              <button class="chart-type-btn active" data-type="bar">Bar</button>
+              <button class="chart-type-btn" data-type="line">Line</button>
+              <button class="chart-type-btn" data-type="pie">Pie</button>
+              <button class="chart-type-btn" data-type="doughnut">Doughnut</button>
+            </div>
+            <div style="height:380px; position:relative;">
+              <canvas id="queryChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAGE: DATA EXPLORER ══════════ -->
+    <section id="page-explorer" class="page">
+      <div class="page-header">
+        <h1>Data Explorer</h1>
+        <p>Browse tables, columns, and sample records</p>
+      </div>
+
+      <div class="explorer-layout">
+        <div class="tables-panel card">
+          <div class="card-header"><h3>Tables</h3></div>
+          <div id="tablesList" class="tables-list"></div>
+        </div>
+        <div class="schema-panel card">
+          <div id="schemaContent" class="schema-content">
+            <div class="empty-state">Select a table to explore its schema</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAGE: QUERY HISTORY ══════════ -->
+    <section id="page-history" class="page">
+      <div class="page-header">
+        <h1>Query History</h1>
+        <p>Review all previous AI queries and their results</p>
+      </div>
+      <div class="card">
+        <div id="historyList" class="history-list"></div>
+        <div class="pagination" id="historyPagination"></div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAGE: CSV IMPORT ══════════ -->
+    <section id="page-import" class="page">
+      <div class="page-header">
+        <h1>CSV Import</h1>
+        <p>Upload datasets and query them instantly with AI</p>
+      </div>
+
+      <div class="import-layout">
+        <div class="card upload-card">
+          <div
+            id="dropZone"
+            class="drop-zone"
+            ondragover="event.preventDefault()"
+            ondrop="handleDrop(event)"
+          >
+            <div class="drop-icon">📂</div>
+            <div class="drop-text">
+              <strong>Drop a CSV file here</strong>
+              <span>or click to browse</span>
+            </div>
+            <input type="file" id="csvFileInput" accept=".csv" class="file-input" />
+          </div>
+          <div class="upload-info">
+            <span>✅ Supported: CSV</span>
+            <span>📏 Max size: 10 MB</span>
+            <span>📋 Max rows: 50,000</span>
+          </div>
+          <div id="uploadProgress" class="hidden">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-text" id="progressText">Uploading...</div>
+          </div>
+          <div id="uploadResult" class="hidden"></div>
+          <button id="importBtn" class="btn btn-primary btn-block mt-3" disabled>
+            Upload & Import
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Imported Datasets</h3></div>
+          <div id="importedTablesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAGE: DASHBOARDS ══════════ -->
+    <section id="page-dashboards" class="page">
+      <div class="page-header">
+        <h1>📌 Custom Pinned Dashboards</h1>
+        <p>Monitor your key business metrics — pinned from AI Query results</p>
+      </div>
+      <div id="dashboardsGrid" class="dashboards-grid">
+        <div class="empty-state">
+          <div class="empty-icon">📌</div>
+          <h3>No Pinned Dashboards Yet</h3>
+          <p>Go to <strong>AI Query</strong>, ask any question, then click <strong>"📌 Pin"</strong> to save live charts here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAGE: ALERTS & SCHEDULES ══════════ -->
+    <section id="page-alerts" class="page">
+      <div class="page-header">
+        <h1>🔔 Scheduled Reports & Anomaly Alerts</h1>
+        <p>Automate daily SQL summaries and get instant alerts when metrics cross thresholds</p>
+      </div>
+
+      <div class="alerts-layout">
+        <!-- Create Schedule Form -->
+        <div class="card">
+          <div class="card-header"><h3>Create Scheduled Report / Alert</h3></div>
+          <form id="createAlertForm" class="settings-form" onsubmit="alertsPage.handleCreate(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Report Name</label>
+                <input type="text" id="alertName" placeholder="e.g. Daily Revenue Summary" required />
+              </div>
+              <div class="form-group">
+                <label>Frequency</label>
+                <select id="alertFreq">
+                  <option value="daily">Daily</option>
+                  <option value="hourly">Hourly</option>
+                  <option value="weekly">Weekly</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Run At (UTC)</label>
+                <input type="time" id="alertTime" value="09:00" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>SQL Query (SELECT only)</label>
+              <textarea id="alertSql" rows="3" class="alert-sql-input" placeholder="SELECT ROUND(SUM(total_amount), 2) AS total_revenue FROM orders" required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Alert Condition</label>
+                <select id="alertCondition" onchange="alertsPage.toggleThreshold()">
+                  <option value="always">Always Send Summary</option>
+                  <option value="below">Anomaly: Alert if Value Below (&lt;)</option>
+                  <option value="above">Threshold: Alert if Value Above (&gt;)</option>
+                </select>
+              </div>
+              <div class="form-group" id="alertThresholdGroup" style="display:none;">
+                <label>Threshold Value</label>
+                <input type="number" step="any" id="alertThreshold" placeholder="e.g. 5000" />
+              </div>
+              <div class="form-group">
+                <label>Slack / Discord Webhook (Optional)</label>
+                <input type="url" id="alertWebhook" placeholder="https://hooks.slack.com/services/..." />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">🔔 Save Schedule</button>
+          </form>
+        </div>
+
+        <!-- Active Schedules -->
+        <div class="card">
+          <div class="card-header"><h3>Active Schedules</h3></div>
+          <div id="schedulesList" class="conn-list">
+            <div class="empty-state">No scheduled reports yet.</div>
+          </div>
+        </div>
+
+        <!-- Notifications Inbox -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📥 Alert Inbox</h3>
+            <button class="btn btn-sm btn-ghost" onclick="alertsPage.markAllRead()">Mark All Read</button>
+          </div>
+          <div id="notificationsList" class="conn-list">
+            <div class="empty-state">No notifications yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAGE: CONNECTIONS ══════════ -->
+    <section id="page-connections" class="page">
+      <div class="page-header">
+        <h1>🔌 Live Database Connectors</h1>
+        <p>Connect your PostgreSQL, MySQL, Supabase, or Neon database to query with AI</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <h3>Add Database Connection</h3>
+        </div>
+        <form id="addConnForm" class="settings-form" onsubmit="connectionsPage.handleAdd(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Connection Name</label>
+              <input type="text" id="connName" placeholder="e.g. Production Postgres" required />
+            </div>
+            <div class="form-group">
+              <label>Engine Type</label>
+              <select id="connType">
+                <option value="postgresql">PostgreSQL</option>
+                <option value="supabase">Supabase</option>
+                <option value="mysql">MySQL</option>
+                <option value="sqlite">SQLite</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Connection URL / String</label>
+            <input type="password" id="connString" placeholder="postgresql://user:password@host:5432/dbname" required />
+            <small style="color:var(--text-secondary);display:block;margin-top:0.25rem;">Credentials are encrypted symmetrically with AES before storage.</small>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:center;">
+            <button type="button" class="btn btn-secondary" onclick="connectionsPage.testCurrent()">⚡ Test Connection</button>
+            <button type="submit" class="btn btn-primary">💾 Save Connection</button>
+          </div>
+          <div id="connMsg" style="margin-top:0.75rem; font-size:0.88rem; display:none;"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Your Connected Databases</h3>
+        </div>
+        <div id="connectionsList" class="conn-list">
+          <div class="empty-state">No external databases connected yet. Using default sample store dataset.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAGE: SETTINGS ══════════ -->
+    <section id="page-settings" class="page">
+      <div class="page-header">
+        <h1>Settings</h1>
+        <p>Application configuration and status</p>
+      </div>
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-header"><h3>API Status</h3></div>
+          <div id="settingsHealth" class="settings-health"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Query Limits</h3></div>
+          <div class="settings-info">
+            <div class="settings-row">
+              <span>Max Rows Returned</span>
+              <span class="settings-val">500</span>
+            </div>
+            <div class="settings-row">
+              <span>Query Timeout</span>
+              <span class="settings-val">30 seconds</span>
+            </div>
+            <div class="settings-row">
+              <span>Max CSV Upload</span>
+              <span class="settings-val">10 MB / 50,000 rows</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Safety Features</h3></div>
+          <div class="safety-list">
+            <div class="safety-item ok">✅ Only SELECT queries allowed</div>
+            <div class="safety-item ok">✅ SQL AST validation (SQLGlot)</div>
+            <div class="safety-item ok">✅ Approved tables only</div>
+            <div class="safety-item ok">✅ System tables blocked</div>
+            <div class="safety-item ok">✅ Multi-statement injection blocked</div>
+            <div class="safety-item ok">✅ Row limit enforced</div>
+            <div class="safety-item ok">✅ Query timeout enforced</div>
+            <div class="safety-item ok">✅ API key never exposed to frontend</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>About QueryMind AI</h3></div>
+          <div class="about-info">
+            <p><strong>Version:</strong> 1.0.0</p>
+            <p><strong>AI Model:</strong> Google Gemini 3.8 Flash</p>
+            <p><strong>Database:</strong> SQLite (dev) / PostgreSQL-compatible</p>
+            <p><strong>Stack:</strong> FastAPI · SQLAlchemy · SQLGlot · Chart.js</p>
+            <p class="demo-note">⚠️ All sample data is <strong>synthetic</strong> — not real customer information.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ═══════════════════ AUTH MODAL ═══════════════════ -->
+  <div class="auth-overlay" id="authOverlay" style="display:none;">
+    <div class="auth-modal">
+      <div class="auth-modal-accent"></div>
+      <button type="button" class="auth-modal-close" onclick="authModal.hide()" title="Close">✕</button>
+      <div class="auth-modal-brand">
+        <div class="auth-brand-badge">⚡</div>
+        <h2>QueryMind AI</h2>
+        <p>Natural Language Business Analytics</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="authModal.switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabRegister" onclick="authModal.switchTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="loginForm" onsubmit="authModal.handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <div class="input-with-icon">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="loginEmail" placeholder="you@company.com" required autocomplete="email" />
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="loginPassword">Password</label>
+            <button type="button" class="btn-forgot" onclick="authModal.showForgotPassword()">Forgot password?</button>
+          </div>
+          <div class="input-with-icon">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" class="pw-toggle" onclick="authModal.togglePassword('loginPassword', this)" title="Show/Hide Password">👁️</button>
+          </div>
+        </div>
+        <div class="auth-error" id="loginError" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-full auth-submit-btn" id="loginSubmitBtn">
+          Sign In to Workspace
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form" id="registerForm" style="display:none;" onsubmit="authModal.handleRegister(event)">
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <div class="input-with-icon">
+            <span class="input-icon">👤</span>
+            <input type="text" id="regName" placeholder="Jane Smith" required autocomplete="name" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Work Email</label>
+          <div class="input-with-icon">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="regEmail" placeholder="you@company.com" required autocomplete="email" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password <small>(min 8 characters)</small></label>
+          <div class="input-with-icon">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="regPassword" placeholder="Create a strong password" required minlength="8" autocomplete="new-password" oninput="authModal.updateStrength(this.value)" />
+            <button type="button" class="pw-toggle" onclick="authModal.togglePassword('regPassword', this)" title="Show/Hide Password">👁️</button>
+          </div>
+          <div class="pw-strength-wrap" id="pwStrengthWrap" style="display:none;">
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwStrengthFill"></div></div>
+            <span class="pw-strength-text" id="pwStrengthText">Weak</span>
+          </div>
+        </div>
+        <div class="auth-error" id="registerError" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-full auth-submit-btn" id="registerSubmitBtn">
+          Create Free Account
+        </button>
+        <div class="auth-role-callout">
+          <span>🛡️</span>
+          <span>First account created becomes <strong>Admin</strong>; team members join as <strong>Viewer</strong>.</span>
+        </div>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form class="auth-form" id="forgotForm" style="display:none;" onsubmit="authModal.handleForgotPassword(event)">
+        <p class="auth-forgot-desc">Enter your registered email to generate a password reset token.</p>
+        <div class="form-group">
+          <label for="forgotEmail">Email Address</label>
+          <div class="input-with-icon">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="forgotEmail" placeholder="you@company.com" required />
+          </div>
+        </div>
+        <div class="auth-error" id="forgotError" style="display:none;"></div>
+        <div class="auth-success" id="forgotSuccess" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-full auth-submit-btn">Generate Reset Token</button>
+        <button type="button" class="btn-link auth-back-link" onclick="authModal.switchTab('login')">← Back to Sign In</button>
+      </form>
+
+      <!-- Skip / Demo mode -->
+      <div class="auth-skip">
+        <button type="button" class="btn-demo-skip" onclick="authModal.skipAuth()">
+          Continue without signing in <span>(Demo Mode) →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TEAM PAGE (admin) ═══════════════════ -->
+  <div id="page-team" class="page" style="display:none;">
+    <div class="page-header">
+      <h1>Team Management</h1>
+      <p>Manage users and their access roles</p>
+    </div>
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="card-header"><h3>Invite Team Member</h3></div>
+      <form class="settings-form" id="inviteForm" onsubmit="teamPage.handleInvite(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="inviteName" placeholder="Jane Smith" required />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="inviteEmail" placeholder="jane@company.com" required />
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="inviteRole">
+              <option value="viewer">Viewer (read-only)</option>
+              <option value="admin">Admin (full access)</option>
+            </select>
+          </div>
+        </div>
+        <div class="auth-error" id="inviteError" style="display:none;"></div>
+        <div class="auth-success" id="inviteSuccess" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary">Send Invite</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Team Members</h3></div>
+      <div id="teamMembersList" class="team-list">Loading...</div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/dashboards.js"></script>
+  <script src="/js/alerts.js"></script>
+  <script src="/js/connections.js"></script>
+  <script src="/js/voice.js"></script>
+</body>
+</html>

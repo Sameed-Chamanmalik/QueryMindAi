@@ -1,0 +1,11 @@
+store_id,store_location,monthly_target,actual_sales,manager_name,satisfaction_score
+101,Downtown Metro,50000,54200.50,Sarah Jenkins,4.8
+102,Westfield Mall,75000,71300.00,Marcus Chen,4.2
+103,Airport Terminal 2,90000,98450.75,Elena Rostova,4.9
+104,North Suburbs,40000,38900.20,David Kim,3.9
+105,Financial District,120000,131200.00,Rachel Green,4.7
+106,Tech Park Hub,85000,89100.30,Amit Patel,4.6
+107,Harbor Promenade,60000,57800.00,Carlos Mendes,4.1
+108,University Village,45000,49300.90,Jessica Taylor,4.5
+109,Old Town Square,55000,52100.00,Thomas Moore,4.0
+110,East Industrial,65000,68400.40,Fatima Al-Mansoor,4.6
